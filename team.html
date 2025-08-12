@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course & Team Registration</title>
+    <style>
+        /* General Styles */
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 90%;
+            max-width: 600px;
+            margin: 20px auto;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 2rem;
+        }
+        
+        .submit-btn {
+            margin-top: 2rem;
+            padding: 0.8rem 2rem;
+            background-color: #FF5722;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .submit-btn:hover {
+            background-color: #E64A19;
+        }
+        
+        .submit-btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        
+        .instructions {
+            margin-top: 1rem;
+            color: #666;
+            font-style: italic;
+        }
+        
+        /* Course Selection Styles */
+        .course-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .course-option {
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+        }
+        
+        .course-option:hover {
+            border-color: #2196F3;
+            background-color: #f0f8ff;
+        }
+        
+        .course-option.selected {
+            border-color: #4CAF50;
+            background-color: #e8f5e9;
+        }
+        
+        /* Team Selection Styles */
+        .team-size {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .team-option {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .team-option:hover {
+            background-color: #d0d0d0;
+        }
+        
+        .team-option.selected {
+            background-color: #4CAF50;
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .team-display {
+            margin-top: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            min-height: 100px;
+        }
+        
+        .team-member {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #2196F3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        /* Registration Form Styles */
+        .form-container {
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            max-width: 600px;
+            margin: auto;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+        
+        .form-container h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            box-sizing: border-box;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        
+        .name-fields {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .name-fields input {
+            flex: 1;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .cancel-btn {
+            background-color: #cccccc;
+        }
+        
+        .cancel-btn:hover {
+            background-color: #bbbbbb;
+        }
+        
+        .required-field::after {
+            content: " *";
+            color: red;
+        }
+        
+        /* Navigation buttons */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .back-btn {
+            background-color: #757575;
+        }
+        
+        .back-btn:hover {
+            background-color: #616161;
+        }
+
+        /* Success Page Styles */
+        .course-box {
+            border: 2px solid #ccc;
+            padding: 20px;
+            border-radius: 8px;
+            background-color: #fafafa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 120px;
+            margin-top: 20px;
+        }
+
+        .course-item {
+            padding: 15px 25px;
+            border-radius: 6px;
+            background-color: #4CAF50;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            opacity: 0;
+            transform: translateY(-50px);
+            transition: all 0.5s ease;
+        }
+
+        .course-item.drop {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+     <div class="container" id="course-selection-page">
+        <h1>Select Your Course</h1>
+        <p class="instructions">Choose the course you want to enroll in</p>
+        <div class="course-options">
+            <div class="course-option" data-course="cyber-security">
+                <h3>Cyber Security</h3>
+                <p>Learn about network security, ethical hacking, and protecting systems from digital attacks.</p>
+            </div>
+            <div class="course-option" data-course="generative-ai">
+                <h3>Generative AI</h3>
+                <p>Master the fundamentals of AI models that can create text, images, and other media.</p>
+            </div>
+            <div class="course-option" data-course="app-development">
+                <h3>App Development (Android & iOS)</h3>
+                <p>Build cross-platform mobile applications for both major mobile platforms.</p>
+            </div>
+            <div class="course-option" data-course="web-development">
+                <h3>Web Development</h3>
+                <p>Learn full-stack web development with modern frameworks and technologies.</p>
+            </div>
+            <div class="course-option" data-course="software-testing">
+                <h3>Software Testing (Automation & Manual)</h3>
+                <p>Learn automated and manual testing techniques to ensure software quality.</p>
+            </div>
+        </div>
+        
+        <button class="submit-btn" id="proceed-to-team-btn" disabled>PROCEED TO TEAM SELECTION</button>
+    </div>
+
+    <!-- Team Selection Page -->
+    <div class="container" id="team-selection-page" style="display: none;">
+        <h1>Select Your Team Size</h1>
+        <p class="instructions">Choose how many team members you have</p>
+        
+        <div class="team-size">
+            <div class="team-option" data-size="1">1</div>
+            <div class="team-option" data-size="2">2</div>
+            <div class="team-option" data-size="3">3</div>
+            <div class="team-option" data-size="4">4</div>
+        </div>
+        
+        <div class="team-display" id="team-display"></div>
+        
+        <div class="nav-buttons">
+            <button class="submit-btn back-btn" id="back-to-courses-btn">BACK TO COURSES</button>
+            <button class="submit-btn" id="proceed-to-registration-btn" disabled>PROCEED TO REGISTRATION</button>
+        </div>
+    </div>
+
+    <!-- Registration Form -->
+    <div class="form-container" id="registration-form">
+        <h2>Team Registration Form</h2>
+        <form id="team-registration">
+            <input type="hidden" id="selected-course" name="selected-course">
+            <div id="member-forms-container"></div>
+            <div class="form-actions">
+                <button type="button" class="submit-btn cancel-btn" id="back-to-team-btn">Back to Team</button>
+                <button type="submit" class="submit-btn">Submit Registration</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Success Page -->
+    <div class="container" id="success-page" style="display: none;">
+        <h1>Successfully Registered!</h1>
+        <p>You have been enrolled in the course below:</p>
+        <div class="course-box">
+            <div class="course-item" id="registered-course-item"></div>
+        </div>
+        <button class="submit-btn" id="back-to-home-btn">Back to Home</button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const courseSelectionPage = document.getElementById('course-selection-page');
+            const teamSelectionPage = document.getElementById('team-selection-page');
+            const registrationForm = document.getElementById('registration-form');
+            const successPage = document.getElementById('success-page');
+
+            const courseOptions = document.querySelectorAll('.course-option');
+            const proceedToTeamBtn = document.getElementById('proceed-to-team-btn');
+            const backToCoursesBtn = document.getElementById('back-to-courses-btn');
+
+            const teamOptions = document.querySelectorAll('.team-option');
+            const teamDisplay = document.getElementById('team-display');
+            const proceedToRegistrationBtn = document.getElementById('proceed-to-registration-btn');
+            const backToTeamBtn = document.getElementById('back-to-team-btn');
+
+            const selectedCourseInput = document.getElementById('selected-course');
+            const memberFormsContainer = document.getElementById('member-forms-container');
+            const teamRegistrationForm = document.getElementById('team-registration');
+
+            let selectedCourse = null;
+            let selectedSize = 0;
+
+            courseOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    courseOptions.forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                    selectedCourse = this.getAttribute('data-course');
+                    proceedToTeamBtn.disabled = false;
+                });
+            });
+
+            proceedToTeamBtn.addEventListener('click', function() {
+                courseSelectionPage.style.display = 'none';
+                teamSelectionPage.style.display = 'block';
+                selectedCourseInput.value = selectedCourse;
+            });
+
+            backToCoursesBtn.addEventListener('click', function() {
+                teamSelectionPage.style.display = 'none';
+                courseSelectionPage.style.display = 'block';
+            });
+
+            teamOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    teamOptions.forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                    selectedSize = parseInt(this.getAttribute('data-size'));
+                    updateTeamDisplay();
+                    proceedToRegistrationBtn.disabled = false;
+                });
+            });
+
+            function updateTeamDisplay() {
+                teamDisplay.innerHTML = '';
+                for (let i = 1; i <= selectedSize; i++) {
+                    const member = document.createElement('div');
+                    member.className = 'team-member';
+                    member.textContent = i;
+                    teamDisplay.appendChild(member);
+                }
+            }
+
+            proceedToRegistrationBtn.addEventListener('click', function() {
+                teamSelectionPage.style.display = 'none';
+                registrationForm.style.display = 'block';
+                generateMemberForms();
+            });
+
+            backToTeamBtn.addEventListener('click', function() {
+                registrationForm.style.display = 'none';
+                teamSelectionPage.style.display = 'block';
+            });
+
+            function generateMemberForms() {
+                memberFormsContainer.innerHTML = '';
+                for (let i = 1; i <= selectedSize; i++) {
+                    const memberForm = document.createElement('div');
+                    memberForm.innerHTML = `
+                        <h3>Member ${i}</h3>
+                        <label class="required-field">Name</label>
+                        <div class="name-fields">
+                            <input type="text" placeholder="First Name" required>
+                            <input type="text" placeholder="Last Name" required>
+                        </div>
+                        <label class="required-field">Date of Birth</label>
+                        <input type="date" required>
+                        <label class="required-field">Email Id</label>
+                        <input type="email" placeholder="Email" required>
+                        <label class="required-field">Mobile Number</label>
+                        <input type="tel" required>
+                        <label class="required-field">Gender</label>
+                        <select required>
+                            <option value="">Select</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="other">Other</option>
+                        </select>
+                        <label class="required-field">Qualification</label>
+                        <select required>
+                            <option value="">Select</option>
+                            <option value="highschool">High School Diploma</option>
+                            <option value="bachelor">Bachelor's Degree</option>
+                            <option value="master">Master's Degree</option>
+                            <option value="phd">Ph.D. / Doctorate</option>
+                        </select>
+                        <label class="required-field">Specialization</label>
+                        <input type="text" placeholder="e.g. Computer Science" required>
+                        <label class="required-field">Experience</label>
+                        <select required>
+                            <option value="">Select</option>
+                            <option value="fresher">Fresher</option>
+                            <option value="1-2">1–2 years</option>
+                            <option value="3-5">3–5 years</option>
+                            <option value="5plus">5+ years</option>
+                        </select>
+                        <label>Upload Resume</label>
+                        <input type="file" accept=".pdf,.doc,.docx">
+                        <hr style="margin: 20px 0;">
+                    `;
+                    memberFormsContainer.appendChild(memberForm);
+                }
+            }
+
+            teamRegistrationForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                registrationForm.style.display = 'none';
+                successPage.style.display = 'block';
+                const registeredCourseItem = document.getElementById('registered-course-item');
+                registeredCourseItem.textContent = getCourseName(selectedCourse);
+                setTimeout(() => registeredCourseItem.classList.add('drop'), 100);
+            });
+
+            document.getElementById('back-to-home-btn').addEventListener('click', function() {
+                successPage.style.display = 'none';
+                courseSelectionPage.style.display = 'block';
+                resetForm();
+            });
+
+            function getCourseName(courseId) {
+                const courses = {
+                    'cyber-security': 'Cyber Security',
+                    'generative-ai': 'Generative AI',
+                    'app-development': 'App Development',
+                    'web-development': 'Web Development',
+                    'software-testing': 'Software Testing'
+                };
+                return courses[courseId] || 'Unknown Course';
+            }
+
+            function resetForm() {
+                teamRegistrationForm.reset();
+                courseOptions.forEach(opt => opt.classList.remove('selected'));
+                teamOptions.forEach(opt => opt.classList.remove('selected'));
+                teamDisplay.innerHTML = '';
+                proceedToTeamBtn.disabled = true;
+                proceedToRegistrationBtn.disabled = true;
+                selectedCourse = null;
+                selectedSize = 0;
+                document.getElementById('registered-course-item').classList.remove('drop');
+            }
+        });
+    </script>
+</body>
+</html>
